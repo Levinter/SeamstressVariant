@@ -16,6 +16,7 @@
   <ItemGroup>
     <None Remove=".gitignore" />
     <None Remove="nuget.config" />
+		<Compile Remove="libs/**/*.cs" />
   </ItemGroup>
 
 	<ItemGroup>
