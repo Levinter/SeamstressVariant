@@ -537,21 +537,6 @@ namespace SeamstressVariant.Survivors.SeamstressVariant
                 }
                 return flag;
             });
-            c.GotoLabel(label);
-            c.Emit(OpCodes.Ldarg_0);
-            c.Emit(OpCodes.Ldloc_3);
-            c.EmitDelegate<Func<HealthComponent, float, float>>((self, overheal) =>
-            {
-                if (self.body != null
-                    && self.body.bodyIndex == bodyIndexVar
-                    && self.TryGetComponent<BleedingHeartComponent>(out var heart))
-                {
-                    return heart.ConsumePendingAegisOverflow();
-                }
-
-                return overheal;
-            });
-            c.Emit(OpCodes.Stloc_3);
         }
     }
 }

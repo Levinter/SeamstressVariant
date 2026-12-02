@@ -527,7 +527,7 @@ namespace SeamstressVariant.Modules
 
         private static void SetupAimAnimator(GameObject prefab, GameObject model)
         {
-            AimAnimator aimAnimator = model.AddComponent<AimAnimator>();
+            AimAnimator aimAnimator = model.GetComponent<AimAnimator>();
             aimAnimator.directionComponent = prefab.GetComponent<CharacterDirection>();
             aimAnimator.pitchRangeMax = 60f;
             aimAnimator.pitchRangeMin = -60f;
