@@ -296,7 +296,7 @@ namespace SeamstressVariant.Survivors.SeamstressVariant
             Skills.CreateGenericSkillWithSkillFamily(bodyPrefab, SkillSlot.Special);
 
             // Healing Heart is the manual special: transfer Heart/end Defiance, while death-gate can force Defiant Heart.
-            HealingHeart.specialSkillDef = Skills.CreateSkillDef(new SkillDefInfo
+            HealingHeart.specialSkillDef = Skills.CreateSkillDef<HealingHeartSkillDef>(new SkillDefInfo
             {
                 skillName = "HealingHeart",
                 skillNameToken = SEAMSTRESS_VARIANT_PREFIX + "SPECIAL_HEALING_HEART_NAME",
