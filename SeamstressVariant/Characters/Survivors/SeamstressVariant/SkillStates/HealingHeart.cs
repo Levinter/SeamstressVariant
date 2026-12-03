@@ -97,14 +97,16 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
 
         private void TransferHeartServer()
         {
+            float healAmount = Mathf.Min(heart.GetHeart(), characterBody.healthComponent.missingHealth);
+
             //Log.Warning("HealingHeart: Transferring heart on server. Current heart: " + heart.GetHeart());
-            float healAmount = heart.ConsumeHeart(heart.GetHeart());
+
             if (healAmount > 0f)
             {
-                var procChainMask = new ProcChainMask();
-                procChainMask.AddModdedProc(SeamstressVariantSurvivor.bypassHeartConversion);
+                characterBody.healthComponent.Networkhealth += healAmount;
 
-                this.characterBody.healthComponent.Heal(healAmount, procChainMask, true);
+                heart.ConsumeHeart(healAmount);
+
                 //Log.Warning("HealingHeart: Healed for " + healAmount);
             }
         }

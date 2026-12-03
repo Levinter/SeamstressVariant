@@ -245,16 +245,19 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
 
         private void TransferHeartServer()
         {
+            float healAmount = Mathf.Min(heart.GetHeart(), characterBody.healthComponent.missingHealth);
+
             //Log.Warning("DefiantHeart: Transferring heart on server. Current heart: " + heart.GetHeart());
-            float healAmount = heart.ConsumeHeart(heart.GetHeart());
+
+            heart.ConsumeHeart(healAmount);
+
             if (healAmount > 0f)
             {
-                var procChainMask = new ProcChainMask();
-                procChainMask.AddModdedProc(SeamstressVariantSurvivor.bypassHeartConversion);
-
+                //buff to protect the character when getting out of defiance
                 characterBody.AddTimedBuff(DLC2Content.Buffs.HiddenRejectAllDamage, 1f);
 
-                this.characterBody.healthComponent.Heal(healAmount, procChainMask, true);
+                characterBody.healthComponent.Networkhealth += healAmount;
+
                 //Log.Warning("DefiantHeart: Healed for " + healAmount);
             }
         }
