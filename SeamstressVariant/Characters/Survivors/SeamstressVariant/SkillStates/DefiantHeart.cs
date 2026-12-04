@@ -24,7 +24,6 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
         private float nextDrainAt;
         private float startupFreezeEndTime;
         private float currentDrainPerTick;
-        private int completedDrainSegments;
         private int drainTicksAtCurrentRate;
         private int drainTicksPerIncrease;
         private bool startupFreezeActive;
@@ -47,7 +46,6 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
             heartOverlayController = GetComponent<HeartOverlayController>();
             nextDrainAt = heartDrainInterval;
             currentDrainPerTick = heartDrainPerTick;
-            completedDrainSegments = 0;
             drainTicksAtCurrentRate = 0;
             drainTicksPerIncrease = Mathf.Max(1, Mathf.RoundToInt(1f / heartDrainInterval));
             startupFreezeEndTime = startupFreezeDuration;
@@ -150,17 +148,16 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
             if (fixedAge >= nextDrainAt)
             {
                 nextDrainAt += heartDrainInterval;
-                float maxDrainPerSegment = heart.GetMaxHeart() * HeartDrainSegmentPercent;
-                int drainAmount = Mathf.FloorToInt(completedDrainSegments * maxDrainPerSegment
-                    + Mathf.Min(currentDrainPerTick, maxDrainPerSegment));
+                float maxDrainPerTick = characterBody.healthComponent.fullHealth * HeartDrainSegmentPercent;
+                int drainAmount = Mathf.FloorToInt(Mathf.Min(currentDrainPerTick, maxDrainPerTick));
 
                 if (NetworkServer.active)
                 {
-                    heart.ConsumeHeart(drainAmount);
+                    float consumedHeart = heart.ConsumeHeart(drainAmount);
 
                     DamageInfo damageInfo = new DamageInfo
                     {
-                        damage = drainAmount,
+                        damage = consumedHeart,
                         damageColorIndex = DamageColorIndex.SuperBleed,
                         damageType = DamageType.BypassArmor | DamageType.BypassBlock | DamageType.DoT,
                         attacker = null,
@@ -177,16 +174,7 @@ namespace SeamstressVariant.Survivors.SeamstressVariant.SkillStates
                 drainTicksAtCurrentRate++;
                 if (drainTicksAtCurrentRate >= drainTicksPerIncrease)
                 {
-                    if (currentDrainPerTick >= maxDrainPerSegment)
-                    {
-                        completedDrainSegments++;
-                        currentDrainPerTick = Mathf.Min(1f, maxDrainPerSegment);
-                    }
-                    else
-                    {
-                        currentDrainPerTick = Mathf.Min(currentDrainPerTick * 2f, maxDrainPerSegment);
-                    }
-
+                    currentDrainPerTick = Mathf.Min(currentDrainPerTick * 2f, maxDrainPerTick);
                     drainTicksAtCurrentRate = 0;
                 }
 
